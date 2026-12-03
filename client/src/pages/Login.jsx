@@ -7,22 +7,33 @@ function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
+    if (loading) return;
+
     try {
+      setLoading(true);
+
       const response = await axios.post(
-        "https://recipebox-backend-s0xb.onrender.com/api/auth/login",
+        "http://localhost:5000/api/auth/login",
         {
-          email,
-          password
+          email: email.trim().toLowerCase(),
+          password: password
         }
       );
 
-      // Save logged-in user's information
-      localStorage.setItem("userEmail", response.data.user.email);
-      localStorage.setItem("userId", response.data.user._id);
+      localStorage.setItem(
+        "userEmail",
+        response.data.user.email
+      );
+
+      localStorage.setItem(
+        "userId",
+        response.data.user._id
+      );
 
       alert("Login successful!");
 
@@ -32,14 +43,20 @@ function Login() {
       console.error("Login error:", error);
 
       alert(
-        error.response?.data?.message || "Login failed"
+        error.response?.data?.message ||
+        error.message ||
+        "Login failed"
       );
+
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="auth-page">
       <div className="auth-card">
+
         <h1>🍲 RecipeBox</h1>
 
         <h2>Welcome Back!</h2>
@@ -49,6 +66,7 @@ function Login() {
         </p>
 
         <form onSubmit={handleLogin}>
+
           <input
             type="email"
             placeholder="Email"
@@ -65,9 +83,10 @@ function Login() {
             required
           />
 
-          <button type="submit">
-            Login
+          <button type="submit" disabled={loading}>
+            {loading ? "Logging in..." : "Login"}
           </button>
+
         </form>
 
         <p>
@@ -76,6 +95,8 @@ function Login() {
             Sign Up
           </Link>
         </p>
+      
+
       </div>
     </div>
   );
